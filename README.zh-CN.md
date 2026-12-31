@@ -10,6 +10,8 @@
 
 打开[知识库演示](https://jusyind-afk.github.io/ragforge/knowledge.html)，搜索 `reset password link`，点 **[1]** 核对有效期。答案从每个命中片段抽取一行，**没有生成式模型**。历史问题可以重新查询，不会自动带入上下文。在线版只在当前标签页处理 UTF-8 文本和 Markdown，刷新即重置，不与 FlowPilot 在线版共享。
 
+![密码重置期限与原文行号](library.png)
+
 需要持久化时，在仓库根目录的 Python 3.11 虚拟环境中运行：
 
 ```sh

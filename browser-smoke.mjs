@@ -5,7 +5,7 @@ try {
   const page = await browser.newPage();
   page.setDefaultTimeout(8000);
   const errors = [];
-  page.on('pageerror', e=>errors.push(e.message));
+  page.on('pageerror', e=>{console.error(e); errors.push(e.message)});
   await page.goto('http://127.0.0.1:8100/');
   for (const width of [1360,375]) {
     await page.setViewportSize({width,height:850});
@@ -37,7 +37,7 @@ try {
     assert.equal(await item.count(),0);
     await page.setInputFiles('#file',file);
     await page.click('#confirm');
-    await item.waitFor();
+    await item.waitFor().catch(async error=>{console.error(mode,await page.textContent('#notice'));throw error});
     await page.fill('#query','cobaltfinch');
     await page.click('#ask');
     await page.locator('#answer').filter({hasText:'noon'}).waitFor();

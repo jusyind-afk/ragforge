@@ -10,6 +10,8 @@ Search a folder of English and Chinese Markdown or text files. Each hit includes
 
 [Open the knowledge base](https://jusyind-afk.github.io/ragforge/knowledge.html). Ask `reset password link`, follow **[1]** and check the expiry time against the paragraph. The answer is an extracted line per hit, **not generated text**. Recent queries can be replayed, not used as conversational context. In the public demo, UTF-8 Markdown and text files stay in tab memory; reload to reset. It is separate from the FlowPilot demo.
 
+![Extracted password policy with the matching source lines](library.png)
+
 For persistence, start the optional service from this checkout in a Python 3.11 virtual environment:
 
 ```sh

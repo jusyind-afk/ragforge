@@ -80,7 +80,7 @@
   }
 
   function demoAsk(query) {
-    const hits = search(passages, query, 0.65).slice(0, 3);
+    const hits = search(passages, query, 0.5).slice(0, 3);
     const terms = counts(query);
     const extracts = hits.map(({text}, i) => {
       let best = '', score = -1;
@@ -194,6 +194,7 @@
 
   async function applyChange() {
     const {action, item} = pending;
+    pending = null;
     $('confirm-dialog').close();
     setBusy(true);
     $('notice').textContent = action === 'Import' ? 'Importing…' : 'Deleting…';
@@ -238,8 +239,10 @@
     promptChange('Import', file);
   };
   $('confirm').onclick = applyChange;
-  $('cancel').onclick = () => $('confirm-dialog').close();
-  $('confirm-dialog').onclose = () => { pending = null; };
+  // The close event is queued and can arrive after a new file is selected.
+  // Release the old selection synchronously; never clear a subsequent import.
+  $('cancel').onclick = () => { pending = null; $('confirm-dialog').close(); };
+  $('confirm-dialog').oncancel = () => { pending = null; };
 
   async function init() {
     local = await detectServer();
