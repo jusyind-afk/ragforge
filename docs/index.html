@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank fusion lab · RAGForge</title>
+<link rel="stylesheet" href="lab.css">
+<script defer src="corpus.js"></script>
+<script defer src="search.js"></script>
+<script defer src="lab.js"></script>
+<header><b><svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true"><path fill="#32cfb2" d="M1 2h32L22 13H1z"/><path fill="#ff8858" d="M1 17h21L11 28H1z"/></svg> RAGForge</b><a href="https://github.com/jusyind-afk/ragforge">View Python source ↗</a></header>
+<main>
+  <h1>Rank fusion lab</h1>
+  <p>Search four bilingual help articles. Change the weighting and follow each result back to the lines that matched.</p>
+  <label for="query">Search the collection</label>
+  <input id="query" type="search" maxlength="250" autocomplete="off" placeholder="Enter English or Chinese terms">
+  <div id="examples" aria-label="Example queries"></div>
+  <div class="layout">
+    <section class="controls">
+      <h2>Blend the rankings</h2>
+      <div class="pair"><label for="weight">BM25</label><output id="bm"></output></div>
+      <input type="range" min="0" max="100" id="weight" value="65" aria-label="BM25 weight">
+      <div class="pair"><b>Cosine</b><output id="cos"></output></div>
+      <p>BM25 favors rare terms. Cosine compares token counts. Neither understands synonyms.</p>
+      <hr>
+      <h3>Reciprocal rank fusion</h3>
+      <p>Each color contributes its weight divided by <code>60 + rank</code>. Missing hits contribute zero. Bar lengths are relative to the top score.</p>
+      <button id="reset">Restore example</button>
+    </section>
+    <section><div class="pair heading"><h2>Fused results</h2><span id="count" role="status"></span></div>
+      <div id="results"></div>
+    </section>
+  </div>
+  <footer>Local browser calculation · Token-count cosine · No model requests · <a href="https://github.com/jusyind-afk/ragforge/blob/main/README.zh-CN.md">中文说明</a></footer>
+</main>
+</html>

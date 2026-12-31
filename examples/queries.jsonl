@@ -1,0 +1,5 @@
+{"id":"q-reset", "text":"reset password link", "relevant":["reset.md#1"]}
+{"id":"q-returns", "text":"退货后如何退款？", "relevant":["returns.md#1"]}
+{"id":"q-shipping", "text":"orders shipment tracking number", "relevant":["shipping.txt#1"]}
+{"id":"q-invoice", "text":"订单发票下载 PDF", "relevant":["invoice.md#1"]}
+{"id":"q-mixed", "text":"return shipping", "relevant":["returns.md#1","shipping.txt#1"]}

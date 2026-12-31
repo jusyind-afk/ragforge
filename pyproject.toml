@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragforge"
+version = "0.1.0"
+description = "Inspect English and Chinese retrieval with BM25, cosine and reciprocal rank fusion"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+ragforge = "ragforge.__main__:main"
+
+[tool.setuptools]
+packages = ["ragforge"]
