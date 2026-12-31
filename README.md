@@ -1,10 +1,12 @@
-# Ragforge
+# RAGForge
 
 [简体中文](README.zh-CN.md) · [Try the browser playground](https://jusyind-afk.github.io/ragforge/)
 
 Search a folder of English and Chinese Markdown or text files. Each hit includes the source lines, excerpt, and an explanation of how two rankings combined. Python 3.11+, standard library only at runtime. No service, model download or API key.
 
 **Default search is lexical.** Both BM25 and token-count cosine depend on shared text. Supply your own document and query embeddings to combine BM25 with dense retrieval. The JavaScript playground uses the lexical version and four fixed bilingual examples.
+
+![Ranking contributions for return shipping at 65% BM25 weight](preview.png)
 
 ## Try a ranking disagreement
 
