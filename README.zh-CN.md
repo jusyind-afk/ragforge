@@ -6,6 +6,30 @@
 
 **默认是词法检索。** BM25 和词频余弦都依赖字词重合。提供自己的文档向量和查询向量后，才能把 BM25 与稠密向量检索结合起来。浏览器演示用 JavaScript 在四篇固定的双语示例上运行词法版。
 
+## 先提问，再核对原文
+
+打开[知识库演示](https://jusyind-afk.github.io/ragforge/knowledge.html)，搜索 `reset password link`，点 **[1]** 核对有效期。答案从每个命中片段抽取一行，**没有生成式模型**。历史问题可以重新查询，不会自动带入上下文。在线版只在当前标签页处理 UTF-8 文本和 Markdown，刷新即重置，不与 FlowPilot 在线版共享。
+
+需要持久化时，在仓库根目录的 Python 3.11 虚拟环境中运行：
+
+```sh
+python -m pip install -r requirements.txt
+python -m uvicorn kb:app --host 127.0.0.1 --port 8200 --no-proxy-headers
+```
+
+打开[本机知识库](http://127.0.0.1:8200/knowledge.html)。另支持文字型 PDF（最多 100 页）、DOCX 正文和表格；不做 OCR，行号指提取后的文本而非印刷页码。只导入可信文件，解析限制不能代替沙箱。每份最多 2 MiB、10 万字符，共 50 份、100 万字符。首次建库写入四份样例。文件名和提取的正文保存在未加密的 SQLite（`RAGFORGE_DB`，默认 `data/kb.sqlite3`）。无登录认证，仅在回环地址使用。
+
+`GET/POST /api/documents` 列出或导入文档（multipart 字段 `file`），`DELETE /api/documents/{id}` 删除。`POST /api/ask` 与 `POST /api/search` 接收 `{"query":"reset password link","k":3}`（1–500 字符，k 为 1–10）。[FlowPilot](https://github.com/jusyind-afk/flowpilot) 调用后者。删除文档不会删除下游已保存的结果。
+
+## 可选：离线向量与重排实验
+
+```sh
+python -m pip install scikit-learn==1.9.0
+python -m ragforge.latent examples/corpus "return shipping" --dimensions 3 --diversity 0.25
+```
+
+`LatentIndex` 在当前语料上拟合 TF-IDF 和截断 SVD，融合稠密余弦与 BM25，再从最多 4k 个候选中用最大边际相关性（MMR）选取结果。比较 `--diversity 0` 和 `0.8`，后者更排斥相似片段。`score` 是原融合分，`mmr` 是选中时的效用。投影退化时回退到词法检索。这是独立的内存穷举索引实验，不是预训练模型或网页默认算法，小语料可能产生错误关联。
+
 ![BM25 权重为 65% 时两种检索方式的排名贡献](preview.png)
 
 ## 看看两种算法为何给出不同顺序
@@ -17,7 +41,7 @@ python -m ragforge search examples/corpus "return shipping"
 python -m ragforge search examples/corpus "return shipping" --weight 0
 python -m ragforge search examples/corpus "如何下载发票？" -k 1
 python -m ragforge chunks examples/corpus
-python -m unittest discover -v
+python -m unittest tests.test_retrieval -v
 ```
 
 对 `return shipping`，BM25 把 `returns.md#1` 排在第一，余弦则首选 `shipping.txt#1`。两路权重相等时，两篇的总分都是 `0.5/61 + 0.5/62 ≈ 0.016261`，按 ID 升序打破平局。设为 `--weight 0` 后，顺序完全由余弦决定。`explanation.bm25` 和 `explanation.cosine` 分别列出原始分数 `score`、从 1 开始的名次 `rank` 和贡献值 `contribution`。顶层 `score` 是贡献值之和，不是概率。检索工具默认向标准输出写入 JSON，也可用 `-o file.json` 保存为 UTF-8 文件。

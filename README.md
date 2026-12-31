@@ -6,6 +6,30 @@ Search a folder of English and Chinese Markdown or text files. Each hit includes
 
 **Default search is lexical.** Both BM25 and token-count cosine depend on shared text. Supply your own document and query embeddings to combine BM25 with dense retrieval. The JavaScript playground uses the lexical version and four fixed bilingual examples.
 
+## Ask a document, then check the citation
+
+[Open the knowledge base](https://jusyind-afk.github.io/ragforge/knowledge.html). Ask `reset password link`, follow **[1]** and check the expiry time against the paragraph. The answer is an extracted line per hit, **not generated text**. Recent queries can be replayed, not used as conversational context. In the public demo, UTF-8 Markdown and text files stay in tab memory; reload to reset. It is separate from the FlowPilot demo.
+
+For persistence, start the optional service from this checkout in a Python 3.11 virtual environment:
+
+```sh
+python -m pip install -r requirements.txt
+python -m uvicorn kb:app --host 127.0.0.1 --port 8200 --no-proxy-headers
+```
+
+Open [the local library](http://127.0.0.1:8200/knowledge.html). It also reads text PDFs (≤100 pages) and DOCX body/table text. No OCR. Line numbers refer to **extracted text**, not printed page numbers. Only import trusted files: parser limits are not a sandbox. Maximum 2 MiB and 100,000 characters per file; 50 documents and one million characters total. Four examples are inserted once. Extracted text and names persist in unencrypted SQLite (`RAGFORGE_DB`, default `data/kb.sqlite3`); keep it private. No authentication; bind only to loopback.
+
+`GET/POST /api/documents` lists or imports (`file` multipart); `DELETE /api/documents/{id}` removes a document. `POST /api/ask` and `POST /api/search` take `{"query":"reset password link","k":3}` (1–500 characters, k 1–10). [FlowPilot](https://github.com/jusyind-afk/flowpilot) uses the second endpoint. Deleting a source does not erase saved downstream outputs.
+
+## Optional offline vector experiment
+
+```sh
+python -m pip install scikit-learn==1.9.0
+python -m ragforge.latent examples/corpus "return shipping" --dimensions 3 --diversity 0.25
+```
+
+`LatentIndex` fits TF-IDF and truncated SVD on the corpus, fuses dense cosine with BM25, then applies maximal marginal relevance to at most 4k candidates. Compare `--diversity 0` with `0.8`: the latter penalizes similarity to earlier selections. `score` is original fusion; `mmr` is selection-time utility. Degenerate projections fall back to lexical. This small exact in-memory index is a separate CLI experiment, not a pretrained encoder or the web default. Tiny corpora can produce spurious associations.
+
 ![Ranking contributions for return shipping at 65% BM25 weight](preview.png)
 
 ## Try a ranking disagreement
@@ -17,7 +41,7 @@ python -m ragforge search examples/corpus "return shipping"
 python -m ragforge search examples/corpus "return shipping" --weight 0
 python -m ragforge search examples/corpus "如何下载发票？" -k 1
 python -m ragforge chunks examples/corpus
-python -m unittest discover -v
+python -m unittest tests.test_retrieval -v
 ```
 
 BM25 puts `returns.md#1` first; cosine favors `shipping.txt#1`. At equal weights both get `0.5/61 + 0.5/62 ≈ 0.016261`, so the smaller ID wins. Setting `--weight 0` gives cosine the entire vote. Read `explanation.bm25` and `explanation.cosine` for raw `score`, 1-based `rank` and `contribution`. The top-level `score` is their contribution sum, not a probability. All commands emit JSON on stdout except the test runner; use `-o file.json` for UTF-8 file output.

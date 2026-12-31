@@ -9,3 +9,6 @@ build/
 rankings.json
 preview-*.png
 .DS_Store
+data/
+*.db*
+*.sqlite*

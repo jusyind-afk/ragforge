@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Knowledge base · RAGForge</title>
+  <link rel="stylesheet" href="knowledge.css">
+  <script defer src="corpus.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="knowledge.js"></script>
+</head>
+<body>
+  <header><nav aria-label="Workspace">
+    <b><svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true"><path fill="#32cfb2" d="M1 2h32L22 13H1z"/><path fill="#ff8858" d="M1 17h21L11 28H1z"/></svg>RAGForge</b>
+    <span id="mode">Checking mode…</span>
+    <a href="index.html">Rank fusion lab ↗</a>
+  </nav></header>
+  <main>
+    <section class="desk" aria-labelledby="title">
+      <div class="mobile"><a href="#library">Documents ↓</a><a href="#recent">History ↓</a></div>
+      <h1 id="title"><label for="query">Ask your documents</label></h1>
+      <p>Search by keyword. Answers quote matching text directly, without a language model.</p>
+      <form id="question">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg>
+        <input id="query" type="search" required maxlength="500" autocomplete="off" placeholder="Enter English or Chinese terms" value="reset password link">
+        <button id="ask" disabled>Ask <span aria-hidden="true">↗</span></button>
+      </form>
+      <div id="examples"><span>Try</span></div>
+      <p role="alert" id="error"></p>
+      <div id="result" hidden>
+        <section class="quote">
+          <h2>Extracted answer</h2>
+          <div id="answer" aria-live="polite"></div>
+        </section>
+        <div class="row"><h2>Evidence <span id="hit-count"></span></h2><small>Top 3 by relevance</small></div>
+        <div id="evidence"></div>
+      </div>
+    </section>
+    <aside>
+      <section id="library">
+        <h2>Documents <span id="total"></span></h2>
+        <ul id="documents"></ul>
+        <button id="import" disabled><span aria-hidden="true">＋</span> Import document</button>
+        <input type="file" id="file" hidden accept=".txt,.md" aria-label="Select document">
+        <p id="notice" role="status"></p>
+        <p id="limits"></p>
+      </section>
+      <section id="recent">
+        <h2>Question history</h2>
+        <p>Re-run a search in this tab.</p>
+        <div id="history"></div>
+      </section>
+      <a class="mobile" href="#query">Back to search ↑</a>
+    </aside>
+  </main>
+  <dialog id="confirm-dialog" aria-labelledby="action" aria-describedby="detail">
+    <h2 id="action"></h2>
+    <p id="detail"></p>
+    <div class="row"><button id="cancel" autofocus>Cancel</button><button id="confirm"></button></div>
+  </dialog>
+</body>
+</html>
