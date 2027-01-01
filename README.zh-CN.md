@@ -6,6 +6,24 @@
 
 **默认是词法检索。** BM25 和词频余弦都依赖字词重合。提供自己的文档向量和查询向量后，才能把 BM25 与稠密向量检索结合起来。浏览器演示用 JavaScript 在四篇固定的双语示例上运行词法版。
 
+## 对比检索方法
+
+打开[检索评测面板](https://jusyind-afk.github.io/ragforge/evaluation.html)，选择 **订单的 tracking number**。BM25 把物流文章排在首位，词频余弦与等权 RRF 则把发票排在首位。把 **Top k** 从 1 改成 2，就能找回漏掉的物流文章。再试 `parcel ETA`：没有词项重合，即使 k=4 也没有结果。
+
+[5 条基础查询](examples/queries.jsonl)与 [11 条挑战查询](examples/challenges.jsonl)都针对 4 篇公开双语文章手工标注相关片段，仅用于诊断，不代表真实业务效果。不会读取知识库数据库、上传文件或历史记录。快照包含查询原文、标注和排序后的片段 ID，请勿把私人数据加入样例。
+
+使用 Python 3.11 和 Git，在项目根目录安装可选评测工具并复现公开快照：
+
+```sh
+python -m pip install "ragcheck-local @ git+https://github.com/jusyind-afk/ragcheck-local.git@v0.2.0"
+python -m pip install scikit-learn==1.9.0
+python build_eval.py --latent
+python build_eval.py --latent --check
+python -m unittest tests.test_eval -v
+```
+
+本地打开 `docs/evaluation.html`。两条导出和检查命令都去掉 `--latent`，即可在不安装 scikit-learn 的情况下生成和校验三种方法的快照。[导出脚本](build_eval.py)只生成一次完整排名，调用 `ragcheck.gate.score` 评估前 k 条结果（k=1–4）。每个查询等权：Recall 衡量找回的标注比例，MRR 是首个相关结果排名倒数的平均值（未命中记零），二元 nDCG 将位置折损后的收益与理想排序比较。可选实验用 3 维 SVD 和多样性系数为 0.25 的 MMR。核心命令行工具仍然只依赖标准库。
+
 ## 先提问，再核对原文
 
 打开[知识库演示](https://jusyind-afk.github.io/ragforge/knowledge.html)，搜索 `reset password link`，点 **[1]** 核对有效期。答案从每个命中片段抽取一行，**没有生成式模型**。历史问题可以重新查询，不会自动带入上下文。在线版只在当前标签页处理 UTF-8 文本和 Markdown，刷新即重置，不与 FlowPilot 在线版共享。

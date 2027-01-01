@@ -6,6 +6,24 @@ Search a folder of English and Chinese Markdown or text files. Each hit includes
 
 **Default search is lexical.** Both BM25 and token-count cosine depend on shared text. Supply your own document and query embeddings to combine BM25 with dense retrieval. The JavaScript playground uses the lexical version and four fixed bilingual examples.
 
+## Compare retrieval methods
+
+[Open the score grid](https://jusyind-afk.github.io/ragforge/evaluation.html). Select **订单的 tracking number**. BM25 finds the shipping article first; token-count cosine and equal-weight RRF rank the invoice first. Raise **Top k** from 1 to 2 to recover the missed article. For `parcel ETA`, even k=4 cannot help: there are no matching terms.
+
+The [five smoke queries](examples/queries.jsonl) and [eleven challenges](examples/challenges.jsonl) label relevant chunks in four public bilingual articles. These are hand-picked diagnostics, not a representative benchmark. No KB database, uploads or user history are read. Keep the fixtures public: the snapshot includes query text, labels and ranked chunk IDs.
+
+From this checkout with Python 3.11 and Git, install the optional scorer and reproduce the published snapshot:
+
+```sh
+python -m pip install "ragcheck-local @ git+https://github.com/jusyind-afk/ragcheck-local.git@v0.2.0"
+python -m pip install scikit-learn==1.9.0
+python build_eval.py --latent
+python build_eval.py --latent --check
+python -m unittest tests.test_eval -v
+```
+
+Open `docs/evaluation.html` locally. Omit `--latent` from both commands to regenerate and check a three-method snapshot without scikit-learn. [The exporter](build_eval.py) computes full rankings once; `ragcheck.gate.score` evaluates prefixes at k=1–4. Each query counts equally in Recall (fraction of labels found), MRR (reciprocal first relevant rank, zero on a miss) and binary nDCG (discounted gain relative to ideal). The optional run uses 3 SVD dimensions and MMR diversity 0.25. None of these dependencies are required by the core CLI.
+
 ## Ask a document, then check the citation
 
 [Open the knowledge base](https://jusyind-afk.github.io/ragforge/knowledge.html). Ask `reset password link`, follow **[1]** and check the expiry time against the paragraph. The answer is an extracted line per hit, **not generated text**. Recent queries can be replayed, not used as conversational context. In the public demo, UTF-8 Markdown and text files stay in tab memory; reload to reset. It is separate from the FlowPilot demo.

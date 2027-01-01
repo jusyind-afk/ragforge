@@ -20,6 +20,27 @@ try {
     assert.equal(await page.locator('details').count(),0);
     await page.click('#reset');
   }
+  await page.click('a[href="evaluation.html"]');
+  await page.waitForSelector('#averages tr');
+  assert.equal(await page.locator('#averages tr').count(),4);
+  for (const width of [1360,375]) {
+    await page.setViewportSize({width,height:850});
+    await page.selectOption('#question','q-track-mixed');
+    await page.selectOption('#cutoff','1');
+    const cosine=page.locator('article').filter({hasText:'Cosine'});
+    assert.match(await cosine.innerText(),/Missed shipping.txt#1 · rank 2/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:`preview-evaluation-${width}.png`,fullPage:true});
+    const before=await page.innerText('#averages');
+    await page.selectOption('#cutoff','2');
+    assert.notEqual(await page.innerText('#averages'),before);
+    assert.equal(await cosine.locator('.missed').count(),0);
+    assert.match(await cosine.innerText(),/RR 0.500/);
+    await page.click('#matrix button[title*="parcel ETA"]');
+    assert.equal(await page.inputValue('#question'),'q-synonym');
+    assert.equal(await page.locator('article .missed').count(),4);
+    assert.match(await page.innerText('#details'),/No results/);
+  }
   for (const mode of ['demo','local']) {
     await page.goto(`http://127.0.0.1:${mode==='demo'?8100:8200}/knowledge.html`);
     await page.waitForSelector(`#mode[data-mode=${mode}]`);
@@ -46,6 +67,9 @@ try {
     await item.waitFor({state:'detached'});
     await page.locator('#evidence article').first().waitFor({state:'detached'});
     assert.doesNotMatch(await page.locator('#answer').textContent(),/noon/);
+    await page.click('a[href="evaluation.html"]');
+    await page.waitForSelector('#matrix button');
+    assert.doesNotMatch(await page.innerText('main'),/Cobaltfinch|test\.md/);
   }
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

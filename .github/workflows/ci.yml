@@ -17,8 +17,20 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt scikit-learn==1.9.0
+      - run: python -m pip install "ragcheck-local @ https://github.com/jusyind-afk/ragcheck-local/archive/08a08fbce1d983b0c11d0b20de439b4f9170d26f.zip"
       - run: python -m unittest discover -s tests -v
       - run: python build_lab.py --check
+      - run: python build_eval.py --latent --check
+      - name: Evaluate exported rankings with RagCheck
+        run: |
+          python -m ragforge batch examples/corpus examples/queries.jsonl -k 3 --weight 1 -o bm25.json
+          python -m ragforge batch examples/corpus examples/queries.jsonl -k 3 --weight 0.5 -o fusion.json
+          python -m ragcheck.compare examples/queries.jsonl bm25=bm25.json fusion=fusion.json --baseline bm25 -k 3 --max-recall-drop 0 --html comparison.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrieval-comparison
+          path: comparison.html
+          retention-days: 7
       - run: python -m pip install . && ragforge batch examples/corpus examples/queries.jsonl -o rankings.json
       - run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
       - run: npm install --no-save --ignore-scripts --no-package-lock playwright-core@1.55.1

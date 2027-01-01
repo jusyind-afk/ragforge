@@ -1,0 +1,11 @@
+{"id":"q-track-mixed","text":"订单的 tracking number","relevant":["shipping.txt#1"]}
+{"id":"q-window","text":"Can I return a shipment after 30 days?","relevant":["returns.md#1"]}
+{"id":"q-after-login","text":"Sign in to download PDF","relevant":["invoice.md#1"]}
+{"id":"q-proof","text":"payment receipt","relevant":["invoice.md#1"]}
+{"id":"q-synonym","text":"parcel ETA","relevant":["shipping.txt#1"]}
+{"id":"q-expiry","text":"重置链接能用多少 minutes?","relevant":["reset.md#1"]}
+{"id":"q-order","text":"tracking an order","relevant":["shipping.txt#1"]}
+{"id":"q-lookup","text":"订单 PDF and tracking number","relevant":["invoice.md#1","shipping.txt#1"]}
+{"id":"q-request","text":"Open Orders to request a return","relevant":["returns.md#1"]}
+{"id":"q-email","text":"哪些邮件包含发票或重置链接？","relevant":["invoice.md#1","reset.md#1"]}
+{"id":"q-typo","text":"forgotten pasword","relevant":["reset.md#1"]}

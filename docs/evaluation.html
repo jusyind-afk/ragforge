@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retrieval scores · RAGForge</title>
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="evaluation.css">
+  <script defer src="scores.js"></script>
+  <script defer src="evaluation.js"></script>
+</head>
+<body>
+  <header>
+    <b><svg viewBox="0 0 34 32" width="34" height="32" aria-hidden="true"><path fill="#32cfb2" d="M1 2h32L22 13H1z"/><path fill="#ff8858" d="M1 17h21L11 28H1z"/></svg>RAGForge</b>
+    <nav><a href="index.html">Rank fusion lab</a> · <a href="knowledge.html">Knowledge base</a></nav>
+  </header>
+  <main>
+    <h1>Retrieval scores</h1>
+    <p><strong id="scope"></strong> Hand-labeled examples, not a production benchmark. No uploads or personal library data.</p>
+    <noscript>Enable JavaScript to inspect the exported results.</noscript>
+    <div class="pair heading">
+      <h2>Query averages</h2>
+      <label>Top k <select id="cutoff"></select></label>
+    </div>
+    <div class="overview">
+      <table aria-label="Macro metrics at selected cutoff">
+        <thead><tr><th>Method</th><th>Recall</th><th>MRR</th><th>nDCG</th></tr></thead>
+        <tbody id="averages"></tbody>
+      </table>
+      <section aria-label="Recall by query">
+        <small id="order"></small>
+        <div id="matrix"></div>
+        <div class="legend">Recall <span class="full">✓</span> All <span class="partial">½</span> Partial <span class="miss">×</span> Miss</div>
+      </section>
+    </div>
+    <section class="inspect">
+      <div class="pair">
+        <h2><label for="question">Inspect a query</label></h2>
+        <select id="question"></select>
+      </div>
+      <div aria-live="polite">
+        <p id="gold"></p>
+        <div id="details"></div>
+      </div>
+    </section>
+    <details>
+      <summary>How to read the scores</summary>
+      <p>Each query counts once. Recall is the fraction of labeled chunks in the first k results. RR is 1 divided by the first relevant rank, or zero on a miss. MRR averages RR. Binary nDCG discounts later hits and divides by the best possible score at k.</p>
+      <p>Cosine compares token counts. RRF blends BM25 and cosine equally with a rank constant of 60. The optional SVD + MMR run fuses BM25 with three-dimensional TF-IDF projections, then reranks for diversity (0.25). It falls back to lexical search on a degenerate projection.</p>
+      <p>Rankings are fixed. Changing k scores a different prefix. A missed label may appear below k or be absent from the entire ranking. Select a numbered column to see which.</p>
+    </details>
+    <footer>Scored offline with <a href="https://github.com/jusyind-afk/ragcheck-local">RagCheck</a> · <a href="https://github.com/jusyind-afk/ragforge/blob/main/build_eval.py">Python exporter ↗</a></footer>
+  </main>
+</body>
+</html>

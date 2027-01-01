@@ -1,0 +1,43 @@
+h1,h2,h3 {font-family:'Trebuchet MS','Segoe UI',sans-serif}
+header,.inspect .pair {flex-wrap:wrap;gap:12px}
+nav a:hover {text-decoration:underline}
+select {max-width:100%;font:inherit;color:inherit;background:white;border:1px solid var(--muted);padding:7px 12px;border-radius:6px;cursor:pointer}
+#cutoff {margin-left:8px;font-weight:700}
+.overview {display:grid;grid-template-columns:45% 1fr;gap:4%;margin:16px 0 28px}
+table {border-collapse:collapse;width:100%;align-self:start;font-size:14px}
+th,td {text-align:right;padding:0 6px;height:42px;white-space:nowrap}
+th:first-child {text-align:left}
+thead th {height:32px;color:var(--muted)}
+td {font:600 16px Consolas,monospace;background:linear-gradient(to right,var(--green) var(--score),var(--rule) var(--score)) left 6px bottom 3px / calc(100% - 12px) 3px no-repeat}
+#order {display:none}
+#matrix {display:flex}
+#matrix button {flex:1;min-width:0;padding:0;border:none;border-radius:5px;font:600 14px/32px Consolas,monospace}
+#matrix button:hover,#matrix [aria-pressed=true] {background:var(--ink);color:white}
+#matrix span,.legend span {display:block;border-radius:4px;margin:4px 2px 8px;font:700 16px/34px system-ui,sans-serif}
+.full {background:#c4eee4;color:#086250}
+.partial {background:#fff0bb;color:#685111}
+.miss {background:#ffdccb;color:#913713}
+.legend {display:flex;align-items:center;justify-content:end;color:var(--muted);font-size:13px;gap:5px}
+.legend span {margin:0 0 0 8px;width:22px;text-align:center;font-size:14px;line-height:22px}
+.inspect {background:#e4f0ee;border-radius:12px;padding:24px}
+#question {width:min(100%,480px)}
+#gold {font-size:14px;margin-bottom:16px}
+article {display:grid;align-items:center;grid-template-columns:120px 1fr auto;gap:6px 12px;padding:14px 0;border-top:1px solid var(--rule)}
+article:last-child {padding-bottom:0}
+ol {display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;font:14px Consolas,monospace}
+li {list-style:decimal inside;padding:5px;background:white;border-radius:4px}
+.missed {grid-column:2/-1;color:#913713;font-size:14px}
+small {font-size:13px}
+@media(max-width:950px){
+  .overview {display:block}
+  #order {display:block;margin-top:16px;color:var(--muted)}
+  article {display:block}
+  ol {margin:8px 0}
+  .inspect {padding:16px}
+}
+@media(max-width:550px){
+  th,td {padding:0 2px;font-size:13px}
+  #matrix button {font-size:11px}
+  #matrix span {margin-inline:1px;font-size:13px}
+  small {font-size:12px}
+}
